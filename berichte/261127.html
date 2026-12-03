@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident-Report – Binance-Hack 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117; --surface: #171a23; --surface-2: #1e2230; --border: #2a2f3e;
+    --text: #e4e7ee; --muted: #8b93a7; --accent: #4f8ef7; --green: #3ecf8e;
+    --orange: #ff6a33; --red: #f06a6a; --yellow: #f5c451; --purple: #b07cf7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; line-height: 1.6; font-size: 16px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 16px 80px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+  .tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.35); padding: 3px 10px; border-radius: 4px; letter-spacing: .05em; margin-right: 6px; }
+  .tag.orange { color: var(--orange); background: rgba(255,106,51,.12); border-color: rgba(255,106,51,.35); }
+  .tag.green { color: var(--green); background: rgba(62,207,142,.12); border-color: rgba(62,207,142,.35); }
+  h1 { font-size: 30px; margin: 14px 0 6px; font-weight: 700; letter-spacing: -.01em; }
+  .meta { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .day-sep { display: flex; align-items: center; gap: 14px; margin: 48px 0 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+  .day-sep::before, .day-sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 24px; margin-bottom: 32px; }
+  nav.toc b { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  nav.toc ol { margin: 10px 0 0; padding-left: 20px; }
+  nav.toc ol ol { margin: 4px 0 8px; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  nav.toc li { margin-bottom: 3px; }
+  .part-title { font-size: 15px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; margin: 0 0 18px; }
+  section { margin-bottom: 40px; }
+  h2 { font-size: 21px; margin: 0 0 14px; padding-left: 12px; border-left: 3px solid var(--accent); }
+  h2 .num { font-family: 'JetBrains Mono', monospace; color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; color: var(--text); }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; color: #c9d6ff; }
+  pre { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.55; background: #0a0c11; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 14px; }
+  pre .hl { color: var(--yellow); font-weight: 600; }
+  pre .c { color: var(--muted); }
+  pre .g { color: var(--green); }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; background: var(--surface); }
+  .box { border-radius: 8px; padding: 14px 18px; margin: 0 0 14px; border: 1px solid; }
+  .box.info { background: rgba(79,142,247,.08); border-color: rgba(79,142,247,.35); }
+  .box.ok { background: rgba(62,207,142,.08); border-color: rgba(62,207,142,.35); }
+  .box.warn { background: rgba(240,106,106,.08); border-color: rgba(240,106,106,.35); }
+  .box.note { background: rgba(176,124,247,.08); border-color: rgba(176,124,247,.35); }
+  .box b.lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+  .box.info b.lbl { color: var(--accent); }
+  .box.ok b.lbl { color: var(--green); }
+  .box.warn b.lbl { color: var(--red); }
+  .box.note b.lbl { color: var(--purple); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 10px 0 10px 44px; border-bottom: 1px dashed var(--border); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 10px; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--accent); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  figure { margin: 0 0 18px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; font-family: 'JetBrains Mono', monospace; }
+  .flag { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--green); background: #0a0c11; border: 1px solid rgba(62,207,142,.4); border-radius: 8px; padding: 14px 18px; display: inline-block; letter-spacing: .02em; }
+  a { color: var(--accent); }
+  footer { border-top: 1px solid var(--border); margin-top: 48px; padding-top: 16px; color: var(--muted); font-size: 13px; }
+  figure { margin: 18px 0 22px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--border); }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+  td.t { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); white-space: nowrap; }
+  tr.hot td.t { color: var(--red); }
+  a.dl { display: inline-block; margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--bg); background: var(--accent); padding: 7px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+  a.dl:hover { filter: brightness(1.1); }
+  section a, .src a { color: var(--accent); }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 10px 0 0; }
+  @media (max-width: 600px) { td.t { white-space: normal; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="tag">ITSE</span><span class="tag orange">Incident-Report</span><span class="tag green">Theorie</span><span class="tag">Präsentation</span>
+  <h1>Incident-Report: Der Binance-Hack vom 29. Oktober 2026</h1>
+  <div class="meta">5AHITS · Martin Haberl, Leo Pointner · Briefing 27.11.2026 · Stand der Recherche 06.11.2026</div>
+  <a class="dl" href="261127/Incident-Report-Binance-Hack.pdf" download>⬇ PDF herunterladen</a>
+</header>
+
+<div class="box note"><b class="lbl">Hinweis</b>Die Untersuchung läuft noch, Zahlen können sich ändern.</div>
+
+<nav class="toc">
+  <b>Inhalt</b>
+  <ol>
+    <li><a href="#s1">Zusammenfassung</a></li>
+    <li><a href="#s2">Zeitablauf</a></li>
+    <li><a href="#s3">Betroffene Organisation und Systeme</a></li>
+    <li><a href="#s4">Angriffsvektor und ausgenutzte Schwachstelle</a></li>
+    <li><a href="#s5">Täter und Motiv</a></li>
+    <li><a href="#s6">Auswirkungen</a></li>
+    <li><a href="#s7">Reaktion und Behebung</a></li>
+    <li><a href="#s8">Lessons Learned und Gegenmaßnahmen</a></li>
+    <li><a href="#quellen">Quellen</a></li>
+    <li><a href="#fragen">Mögliche Testfragen</a></li>
+  </ol>
+</nav>
+
+<section id="s1">
+  <h2><span class="num">1</span>Zusammenfassung</h2>
+  <p>Am 29. Oktober 2026 stahlen Angreifer innerhalb von rund 20 Minuten Kryptowährungen im Wert von etwa 6,3 Milliarden US-Dollar aus den Hot Wallets von Binance, der größten Kryptobörse der Welt. Es ist der größte bekannte Krypto-Diebstahl überhaupt, rund viermal so groß wie der Bybit-Hack vom Februar 2025. Der Angriff begann Monate vorher mit Social Engineering: Ein Binance-Entwickler wurde über ein gefälschtes Bewerbungsgespräch dazu gebracht, Schadsoftware auf seinem Arbeitsrechner auszuführen. Von dort arbeiteten sich die Angreifer bis zum internen Signierdienst der Wallets vor und nutzten unter anderem die Ethereum-Funktion EIP-7702, um eine Hot Wallet an einen eigenen Smart Contract zu delegieren. Blockchain-Analysefirmen und das FBI schreiben den Angriff der nordkoreanischen Gruppe TraderTraitor (Teil des Lazarus-Umfelds) zu; Binance ersetzt die Verluste der Kundschaft aus eigenen Mitteln.</p>
+  <figure><img src="261127/abb1.png" alt="Die wichtigsten Zahlen auf einen Blick" loading="lazy"><figcaption>Abb. 1: Die wichtigsten Zahlen auf einen Blick</figcaption></figure>
+</section>
+
+<section id="s2">
+  <h2><span class="num">2</span>Zeitablauf</h2>
+  <p>Alle Zeiten in UTC. Angaben stammen überwiegend aus dem Incident-Bericht von Binance, wie ihn CoinDesk und TheStreet wiedergeben.</p>
+  <table>
+    <tr><th style="width:24%">Zeitpunkt</th><th>Ereignis</th></tr>
+    <tr><td class="t">Juni 2026</td><td>Wallet-DevOps-Ingenieur „A“ installiert auf der Suche nach einem KI-Coding-Tool eine manipulierte Homebrew-Version. Binance bemerkt das, tauscht den Laptop und ändert Zugangsdaten. Die Angreifer wissen nun aber, wer im Wallet-Team arbeitet.</td></tr>
+    <tr><td class="t">September 2026</td><td>Software-Ingenieur „B“ wird auf einer seriösen Jobplattform von einem angeblichen „Projektleiter“ angesprochen. Nach einem Video-Interview mit einer falschen HR-Person und einem zweiten Gespräch mit einem angeblichen CEO soll er eine Programmier-„Aufgabe“ auf seinen Arbeitsrechner laden.</td></tr>
+    <tr><td class="t">September/Oktober</td><td>Die Aufgabe enthält laut Binance Zero-Day-Malware, die den Endpoint-Schutz umgeht. Sie ersetzt das Tool <code>pyenv</code> durch eine manipulierte Version und baut eine Verbindung zu einem Server der Angreifer auf.</td></tr>
+    <tr><td class="t">20. Oktober</td><td>Über Rechner B übernehmen die Angreifer mithilfe eines internen KI-Tools von Binance die Rechner von A und eines weiteren Wallet-Ingenieurs „C“. Auf A’s Rechner finden sie ein Token, mit dem man Software auf Firmensysteme ausrollen kann.</td></tr>
+    <tr><td class="t">28. Oktober</td><td>Die Wallet des Angreifers wird über drei kleine Abhebungen von Tornado Cash (einem Mixer) mit Gebühren-Guthaben versorgt (laut TRM Labs).</td></tr>
+    <tr><td class="t">29. Okt., 17:15</td><td>Login auf Rechner C. In 2 h 41 min rollen die Angreifer mit A’s Zugangsdaten einen Container aus und starten ein Skript gegen den Wallet-Signierdienst.</td></tr>
+    <tr class="hot"><td class="t">29. Okt., 20:05</td><td>Erste Abflüsse: 233 Mio. XRP aus fünf Hot Wallets, danach SOL, OP und 18.270 BTC.</td></tr>
+    <tr class="hot"><td class="t">29. Okt., ca. 20:20</td><td>Über den Signierdienst wird eine EIP-7702-Delegation gesetzt. Die Hot Wallet „Binance 14“ wird an einen Sweeper-Contract der Angreifer delegiert und in einer Transaktion geleert (u. a. ca. 167.000 ETH und 1,6 Mrd. USDT).</td></tr>
+    <tr><td class="t">29. Okt., ab 21:01</td><td>Tether beginnt, Wallets der Angreifer einzufrieren, Circle folgt drei Minuten später. Binance stoppt Handel, Ein- und Auszahlungen.</td></tr>
+    <tr class="hot"><td class="t">29. Okt., bis 23:56</td><td>Trotz gestoppter Auszahlungen fließt weiter Geld ab, weil die Delegation on-chain liegt und nicht im Binance-System. Wegen der MPC-Architektur der Wallet ist ein Widerruf nur mit einem Sonderverfahren möglich.</td></tr>
+    <tr><td class="t">30. Okt., 00:10</td><td>Binance entfernt die Delegation von der Wallet „Binance 14“. Der Abfluss ist gestoppt.</td></tr>
+    <tr><td class="t">30. Okt.</td><td>TRM Labs und Chainalysis ordnen den Angriff TraderTraitor (Nordkorea) zu. Binance sagt zu, alle Verluste selbst zu tragen.</td></tr>
+    <tr><td class="t">31. Okt.</td><td>Das FBI veröffentlicht die Warnung „North Korea Responsible for $6 Billion+ Binance Attack“ mit Wallet-Adressen. Binance meldet, dass rund 90–98 % der fehlenden Bestände bereits aufgefüllt sind.</td></tr>
+    <tr><td class="t">1. Nov.</td><td>Erste Auszahlungen (ETH, USDT, USDC) laufen wieder.</td></tr>
+    <tr><td class="t">3. Nov.</td><td>Binance stellt in einem Medienbriefing die Angriffskette vor (Fake-Jobinterview).</td></tr>
+  </table>
+  <figure><img src="261127/abb2.png" alt="Zeitablauf von Juni bis 1. November 2026" loading="lazy"><figcaption>Abb. 2: Zeitablauf von Juni bis 1. November 2026</figcaption></figure>
+</section>
+
+<section id="s3">
+  <h2><span class="num">3</span>Betroffene Organisation und Systeme</h2>
+  <p>Binance ist nach Handelsvolumen die größte Kryptobörse der Welt. Geleitet wird sie von den Co-CEOs Richard Teng und Yi He; Gründer ist Changpeng „CZ“ Zhao.</p>
+  <h3>Betroffene Systeme</h3>
+  <ul>
+    <li>Entwickler-Endgeräte (Laptops von drei Ingenieuren, darunter zwei aus dem Wallet-Team)</li>
+    <li>Ein internes KI-Tool, über das die Angreifer sich seitlich zu anderen Rechnern bewegten (Lateral Movement)</li>
+    <li>Deployment-Infrastruktur (ein Token, mit dem man Container auf Produktivsysteme ausrollen konnte)</li>
+    <li>Der Wallet-Signierdienst, der Transaktionen für die Hot Wallets signiert. Binance nutzt dafür MPC (Multi-Party Computation): Der private Schlüssel existiert nie vollständig an einem Ort.</li>
+    <li>Hot Wallets auf zehn Blockchains (u. a. Ethereum, Bitcoin, TRON, XRP Ledger, Solana, Optimism, Arbitrum, Avalanche, Polygon)</li>
+  </ul>
+  <div class="box info"><b class="lbl">Hintergrund: Hot und Cold Wallet</b>Eine Hot Wallet ist ständig online und kann Auszahlungen automatisch ausführen. Eine Cold Wallet wird offline aufbewahrt. Börsen halten nur einen Teil der Bestände „heiß“, damit Kundenauszahlungen schnell gehen. Laut Binance waren Cold Wallets nicht betroffen; es wurde auch kein privater Schlüssel gestohlen.</div>
+  <figure><img src="261127/abb3.png" alt="Hot Wallet, Cold Wallet und MPC" loading="lazy"><figcaption>Abb. 3: Hot Wallet, Cold Wallet und MPC</figcaption></figure>
+</section>
+
+<section id="s4">
+  <h2><span class="num">4</span>Angriffsvektor und ausgenutzte Schwachstelle</h2>
+  <p><b>CVE: keine.</b> Es wurde keine klassische Softwarelücke mit CVE-Nummer ausgenutzt. Die verwendete Malware soll laut Binance einen unbekannten Zero-Day enthalten haben, der aber nicht öffentlich beschrieben ist. Die Analysefirma Phoenix Security ordnet die Schwachstellen den Klassen <code>CWE-284</code> (Improper Access Control) und <code>CWE-863</code> (Incorrect Authorization) zu.</p>
+  <h3>Die Angriffskette Schritt für Schritt (nach MITRE-ATT&amp;CK-Logik)</h3>
+  <ol class="steps">
+    <li><b>Aufklärung:</b> Durch den Vorfall im Juni wussten die Angreifer, wer im Wallet-Team arbeitet.</li>
+    <li><b>Initialer Zugriff durch Social Engineering:</b> Ein fingiertes Bewerbungsverfahren (Kampagne „Contagious Interview“/„Operation Dream Job“, ein bekanntes Muster nordkoreanischer Gruppen) bringt Ingenieur B dazu, eine „Programmieraufgabe“ auf dem Firmenrechner auszuführen.</li>
+    <li><b>Ausführung und Persistenz:</b> Die Malware ersetzt <code>pyenv</code>, ein normales Entwickler-Werkzeug, durch eine manipulierte Version. Das ist unauffällig, weil Entwickler solche Tools ständig nutzen.</li>
+    <li><b>Lateral Movement:</b> Über ein internes KI-Tool, das Zugriff auf andere Entwicklerrechner hatte, gelangen die Angreifer auf die Rechner der Wallet-Ingenieure A und C.</li>
+    <li><b>Credential Access:</b> Auf Rechner A liegt ein Deployment-Token mit dauerhaften Rechten für Produktivsysteme.</li>
+    <li><b>Missbrauch des Signierdienstes:</b> Mit dem Token wird ein Container ausgerollt, der Auszahlungen an den Signierdienst schicken darf. Der Dienst prüfte, wer anfragt, aber nicht, ob die Transaktion sinnvoll ist. Er signierte also, was ein „vertrauenswürdiger“ Aufrufer verlangte.</li>
+    <li><b>EIP-7702-Delegation:</b> EIP-7702 ist eine Ethereum-Erweiterung (seit dem Pectra-Upgrade 2025), mit der eine normale Wallet ihren Code an einen Smart Contract „delegieren“ kann. Die Angreifer schickten 50 solcher Autorisierungen mit aufeinanderfolgenden Nonces in einer Transaktion; eine passte. Danach konnte ihr Sweeper-Contract die Wallet „Binance 14“ direkt leeren. Weil diese Berechtigung auf der Blockchain liegt, half es nicht, die Auszahlungen in den Binance-Systemen abzuschalten.</li>
+  </ol>
+  <figure><img src="261127/abb4.png" alt="Die Angriffskette in sechs Schritten" loading="lazy"><figcaption>Abb. 4: Die Angriffskette in sechs Schritten</figcaption></figure>
+  <figure><img src="261127/abb5.png" alt="EIP-7702 einfach erklärt" loading="lazy"><figcaption>Abb. 5: EIP-7702 einfach erklärt</figcaption></figure>
+  <div class="box warn"><b class="lbl">Kernproblem</b>Nicht EIP-7702 selbst ist die Ursache, sondern dass ein kompromittierter Entwickler-Laptop dauerhafte Rechte bis zu einem Signierdienst hatte, der keine inhaltliche Plausibilitätsprüfung machte.</div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">5</span>Täter und Motiv</h2>
+  <ul>
+    <li><b>Zuordnung:</b> TRM Labs („high confidence“) und Chainalysis schreiben den Angriff der nordkoreanischen Gruppe TraderTraitor zu (auch Jade Sleet / UNC4899 genannt, Teil des Lazarus-Umfelds). Das FBI bestätigte dies am 31. Oktober öffentlich. Der Ermittler ZachXBT fand außerdem, dass Beute aus diesem Hack und aus einem Hack bei der Börse Bitget an derselben Adresse zusammenlief. Binance selbst nennt keinen Täter.</li>
+    <li><b>Belege für die Zuordnung:</b> typisches Vorgehen (Fake-Jobinterviews, Angriff auf Entwickler, schnelles Waschen über DeFi und Mixer), gleiche Muster wie beim Bybit-Hack 2025, den das FBI ebenfalls TraderTraitor zuschrieb.</li>
+    <li><b>Motiv:</b> finanziell. Nordkorea finanziert laut UN-Experten und US-Behörden einen erheblichen Teil seines Raketen- und Atomprogramms mit gestohlenen Kryptowährungen. Staatliche Hacker stehlen hier also für einen Staat, nicht für sich selbst.</li>
+  </ul>
+</section>
+
+<section id="s6">
+  <h2><span class="num">6</span>Auswirkungen</h2>
+  <h3>Finanziell</h3>
+  <ul>
+    <li><b>Gestohlen:</b> ca. 6,3 Mrd. USD (Schätzungen 6,15–6,4 Mrd., je nach Firma und Kurszeitpunkt).</li>
+    <li><b>Größter Einzelposten:</b> Ethereum mit ca. 3,8 Mrd. USD; dazu 18.270 BTC (ca. 1,5 Mrd. USD).</li>
+    <li><b>Eingefroren:</b> ca. 2,7–2,85 Mrd. USD, vor allem Stablecoins (Tether ca. 1,77 Mrd. USDT, Circle ca. 825 Mio. USDC, dazu Ripple, World Liberty Financial und der Arbitrum Security Council).</li>
+    <li><b>Weiterhin bei den Angreifern:</b> nach TRM Labs rund 420.000 ETH und 18.270 BTC (ca. 2,4 Mrd. USD).</li>
+    <li><b>Markt:</b> Bitcoin fiel um rund 5 % auf unter 80.000 USD; Aktien von Coinbase und Robinhood gaben nach.</li>
+  </ul>
+  <figure><img src="261127/abb6.png" alt="Gestohlene Werte nach Blockchain, eingefroren und noch bei den Angreifern" loading="lazy"><figcaption>Abb. 6: Gestohlene Werte nach Blockchain, eingefroren und noch bei den Angreifern</figcaption></figure>
+  <h3>Daten</h3>
+  <p>Nach bisherigem Stand wurden keine Kundendaten gestohlen. Es ging um Vermögenswerte, nicht um Daten.</p>
+  <h3>Betrieb</h3>
+  <p>Handel, Ein- und Auszahlungen wurden am 29. Oktober gestoppt. Auszahlungen liefen ab dem 1. November schrittweise wieder an. Eine zweite Ethereum-Hot-Wallet wurde vorsorglich pausiert, der Auszahlungsdienst neu aufgebaut.</p>
+</section>
+
+<section id="s7">
+  <h2><span class="num">7</span>Reaktion und Behebung</h2>
+  <ul>
+    <li><b>Eindämmung:</b> Stopp aller Auszahlungen, Bitte an Stablecoin-Herausgeber, die Beute einzufrieren (Tether reagierte innerhalb einer Stunde), Widerruf der EIP-7702-Delegation um 00:10 UTC.</li>
+    <li><b>Kundschaft schützen:</b> Binance trägt alle Verluste aus dem SAFU-Fonds („Secure Asset Fund for Users“), dem Futures-Versicherungsfonds, den eigenen Bitcoin-Reserven und dem Firmenvermögen. Bis 31. Oktober waren 90–98 % der fehlenden Bestände wieder aufgefüllt; ein aktualisierter Proof of Reserves soll das belegen.</li>
+    <li><b>Technische Behebung:</b> Neuaufbau des Wallet-Systems und des internen KI-Tools, Austausch der betroffenen Geräte, Sperrung aller Zugangsdaten der Ingenieure.</li>
+    <li><b>Untersuchung:</b> externe Sicherheitsfirmen und ein unabhängiges Security-Review; Zusammenarbeit mit FBI und US Secret Service, die Beute verfolgen.</li>
+    <li><b>Ankündigung:</b> ein Forschungsfonds zu KI-Sicherheit in Blockchain-Systemen. Binance gab an, 2026 bereits 57 nordkoreanische Angriffsversuche abgewehrt zu haben.</li>
+  </ul>
+  <figure><img src="261127/abb7.png" alt="Die Reaktion von Binance" loading="lazy"><figcaption>Abb. 7: Die Reaktion von Binance</figcaption></figure>
+</section>
+
+<section id="s8">
+  <h2><span class="num">8</span>Lessons Learned und Gegenmaßnahmen</h2>
+  <ol class="steps">
+    <li><b>Entwicklerrechner sind ein Angriffsziel ersten Ranges.</b> Auf Arbeitsrechnern dürfen keine fremden „Testaufgaben“ ausgeführt werden. Dafür gibt es Sandboxen oder Wegwerf-VMs. Mitarbeitende brauchen Schulungen zu Fake-Recruiting.</li>
+    <li><b>Keine dauerhaften Produktionsrechte auf Endgeräten.</b> Deployment-Token sollten kurzlebig sein, nur „just in time“ vergeben werden und an ein zweites Gerät oder eine zweite Person gebunden sein (Vier-Augen-Prinzip).</li>
+    <li><b>Segmentierung und Least Privilege für interne Tools.</b> Ein internes KI-Tool, das auf viele Rechner zugreifen kann, ist ein ideales Sprungbrett. Auch KI-Agenten brauchen minimale Rechte.</li>
+    <li><b>Der Signierdienst muss die Absicht prüfen, nicht nur den Absender.</b> Regeln wie „nie an unbekannte Adressen“, Betragsgrenzen pro Zeit (Velocity Limits / Circuit Breaker) und eine grundsätzliche Sperre für EIP-7702-Delegationen hätten den Schaden begrenzt.</li>
+    <li><b>Weniger Geld in Hot Wallets und Aufteilung nach Chain.</b> Je weniger heiß liegt und je stärker es aufgeteilt ist, desto kleiner der maximale Schaden (Blast Radius).</li>
+    <li><b>Notfallpläne für on-chain-Berechtigungen.</b> Binance musste feststellen, dass ein Stopp im eigenen System eine bereits gesetzte Delegation auf der Blockchain nicht aufhebt. Der Widerruf muss vorab geübt sein.</li>
+    <li><b>Erkennung von Anomalien.</b> Die Angreifer waren monatelang im Netz. Monitoring auf ungewöhnliche Deployments und Logins (z. B. 17:15 UTC auf Rechner C) hätte sie früher entdecken können.</li>
+  </ol>
+  <figure><img src="261127/abb8.png" alt="Lessons Learned im Überblick" loading="lazy"><figcaption>Abb. 8: Lessons Learned im Überblick</figcaption></figure>
+</section>
+
+<section id="quellen">
+  <h2><span class="num">Q</span>Quellen</h2>
+  <h3>Betroffene Organisation und Behörden</h3>
+  <ul class="src">
+    <li>Binance: Incident-Updates auf X, 29.–31. Oktober 2026: <a href="https://x.com/binance/status/2115993361517891592">1</a>, <a href="https://x.com/binance/status/2116089661408108712">2</a>, <a href="https://x.com/binance/status/2117626126214504729">3</a></li>
+    <li>Binance: <a href="https://www.binance.com/en/proof-of-reserves">Proof of Reserves</a></li>
+    <li>FBI: <a href="https://www.fbi.gov/investigate/cyber/alerts/2026/north-korea-responsible-for-6-billion-binance-attack">„North Korea Responsible for $6 Billion+ Binance Attack“</a>, 31.10.2026</li>
+  </ul>
+  <h3>IT-Security-Medien und Security-Firmen</h3>
+  <ul class="src">
+    <li>BleepingComputer: <a href="https://www.bleepingcomputer.com/news/security/binance-links-63-billion-crypto-theft-to-compromised-devops-laptop/">„Binance links $6.3 billion crypto theft to compromised DevOps laptop“</a>, 30.10.2026</li>
+    <li>Phoenix Security: <a href="https://phoenix.security/binance-hack-devops-laptop-hot-wallet-signer-eip-7702/">„Binance $6.3B Hack: How a Compromised DevOps Laptop Reached the Hot-Wallet Signer (No CVE)“</a>, 2.11.2026</li>
+    <li>Cointelegraph: <a href="https://cointelegraph.com/news/north-korea-linked-to-63b-binance-hack-by-crypto-investigators">„North Korea linked to $6.3B Binance hack by crypto investigators“</a> (mit Aussagen von TRM Labs, Chainalysis, ZachXBT, Blockaid), 30.10.2026</li>
+    <li>CoinDesk: <a href="https://www.coindesk.com/business/2026/11/03/binance-s-usd6-3-billion-hack-beganwith-a-fake-job-interview-exchange-says">„North Korea-linked hackers infiltrated Binance for months before $6.3 billion hack“</a>, 3.11.2026</li>
+    <li>TheStreet/Yahoo Finance: <a href="https://finance.yahoo.com/markets/crypto/articles/binance-says-6-3-billion-181834232.html">„Binance says its $6.3 billion hack started with a fake job offer“</a>, 3.11.2026</li>
+  </ul>
+  <h3>Nachrichtenmedien</h3>
+  <ul class="src">
+    <li>ORF: <a href="https://orf.at/stories/3446653/">„Kryptobörse gehackt: USA prüfen Vorwürfe gegen Nordkorea“</a>, 30.10.2026</li>
+    <li>CNBC: <a href="https://www.cnbc.com/2026/10/29/circle-tether-freeze-funds-impacted-by-potential-binance-security-issue.html">„$6.3 billion Binance hack is largest crypto theft on record“</a>, 29.10.2026</li>
+    <li>Reuters: <a href="https://www.reuters.com/legal/government/binance-says-90-stolen-assets-replenished-2026-10-31/">„Binance says 90% of stolen assets replenished“</a>, 31.10.2026</li>
+    <li>The Guardian: <a href="https://www.theguardian.com/business/2026/nov/01/binance-losses-covered-hack-fbi-north-korea-cryptocurrency">„Binance losses covered after hack, FBI blames North Korea“</a>, 1.11.2026</li>
+    <li>Wikipedia: <a href="https://en.wikipedia.org/wiki/2026_Binance_hack">„2026 Binance hack“</a> (nur zur Übersicht)</li>
+  </ul>
+</section>
+
+<section id="fragen">
+  <h2><span class="num">?</span>Mögliche Testfragen</h2>
+  <details>
+    <summary>1. Wie verschafften sich die Angreifer den ersten Zugang zum Binance-Netzwerk, und warum war das so wirkungsvoll?</summary>
+    <p>Durch Social Engineering: Ein Binance-Entwickler wurde über ein gefälschtes Bewerbungsverfahren dazu gebracht, eine „Programmieraufgabe“ auf seinem Arbeitsrechner auszuführen, die Malware enthielt. Das war wirkungsvoll, weil Entwickler oft weitreichende Rechte haben, Code-Ausführung für sie normal ist und die Malware ein bekanntes Entwickler-Tool (<code>pyenv</code>) ersetzte und dadurch kaum auffiel.</p>
+  </details>
+  <details>
+    <summary>2. Was ist der Unterschied zwischen einer Hot Wallet und einer Cold Wallet, und welche war betroffen?</summary>
+    <p>Eine Hot Wallet ist ständig online und kann Auszahlungen automatisch signieren; eine Cold Wallet wird offline aufbewahrt und ist dadurch viel schwerer angreifbar. Betroffen waren ausschließlich Hot Wallets von Binance auf zehn Blockchains.</p>
+  </details>
+  <details>
+    <summary>3. Warum konnte Binance den Abfluss nicht sofort stoppen, obwohl alle Auszahlungen deaktiviert wurden? Nenne eine Gegenmaßnahme.</summary>
+    <p>Die Angreifer hatten über EIP-7702 eine Hot Wallet an ihren eigenen Smart Contract delegiert. Diese Berechtigung lag auf der Ethereum-Blockchain, nicht in Binances eigenen Systemen, und konnte wegen der MPC-Architektur nur mit einem Sonderverfahren widerrufen werden. Gegenmaßnahmen: EIP-7702-Delegationen im Signierdienst grundsätzlich sperren, Betragsgrenzen pro Zeitraum (Circuit Breaker) oder keine dauerhaften Produktionsrechte auf Entwickler-Laptops.</p>
+  </details>
+</section>
+
+<div class="box note"><b class="lbl">Hinweis zur KI-Unterstützung</b>Recherche, Gliederung und erster Textentwurf dieses Reports wurden mit Claude Opus 5.5 (Anthropic) erstellt. Das Team hat die Inhalte anhand der angegebenen Quellen geprüft und überarbeitet. Geschätzter KI-Anteil: ca. 69 %.</div>
+
+<footer>
+  ITSE · 5AHITS · HTL Braunau · Incident-Report Binance-Hack · Haberl, Pointner · Briefing 27.11.2026<br>
+  <a href="261127/Incident-Report-Binance-Hack.pdf" style="color:var(--accent)">Original als PDF</a>
+</footer>
+
+</div>
+</body>
+</html>
