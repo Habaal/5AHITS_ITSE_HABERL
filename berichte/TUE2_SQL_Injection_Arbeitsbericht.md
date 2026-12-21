@@ -1,10 +1,15 @@
 # TÜ2 SQL Injection – North Pole Task Tracker
 ## Arbeitsbericht
 
-**Name:** [Dein Name]  
-**Klasse:** [Deine Klasse]  
-**Datum:** [Datum]  
+**Name:** Martin Haberl, Samael Kraml
+
+**Klasse:** 5AHITS 
+
+**Datum:** 21.12.2026
+
 **Resource-ID:** `3621456a-b774-4b8b-9a02-7accd652b742`
+
+**Link zur Aufgabenstellung:** (Aufgabenstellung)[https://www.franzmatejka.at/htl/doc/ITSI_5/itsi5-lecture/05_sqli_task_tracker.html]
 
 ---
 
